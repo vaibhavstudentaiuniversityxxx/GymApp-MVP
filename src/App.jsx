@@ -1,8 +1,9 @@
 import React, { useState } from 'react';
 import { UserPlus, BookOpen, CalendarCheck, AlertTriangle, User } from 'lucide-react';
-import { loadMembers, saveMembers, resetDemoData } from './data/store';
+import { loadMembers, saveMembers, resetDemoData, todayISO } from './data/store';
 import AddMemberScreen from './screens/AddMemberScreen';
 import RulesGuideScreen from './screens/RulesGuideScreen';
+import TodayMembersScreen from './screens/TodayMembersScreen';
 
 const SCREENS = [
   { id: 'add', label: 'Add', icon: UserPlus },
@@ -47,6 +48,39 @@ export default function App() {
     showToast(`${target?.name || 'Member'} confirmed the rules.`);
   };
 
+  const handleToggleAttendance = (memberId) => {
+    const today = todayISO();
+    const next = members.map((m) => {
+      if (m.id !== memberId) return m;
+      const exists = m.attendanceDates.includes(today);
+      return {
+        ...m,
+        attendanceDates: exists
+          ? m.attendanceDates.filter((d) => d !== today)
+          : [...m.attendanceDates, today],
+      };
+    });
+    updateMembers(next);
+  };
+
+  const handleSendReminder = (memberId) => {
+    const today = todayISO();
+    const next = members.map((m) => {
+      if (m.id !== memberId) return m;
+      if (m.reminderSentDates.includes(today)) return m;
+      return {
+        ...m,
+        reminderSentDates: [...m.reminderSentDates, today],
+      };
+    });
+    updateMembers(next);
+  };
+
+  const handleOpenProfile = (memberId) => {
+    setSelectedMemberId(memberId);
+    setScreen('profile');
+  };
+
   const handleReset = () => {
     const fresh = resetDemoData();
     setMembers(fresh);
@@ -78,7 +112,15 @@ export default function App() {
             onAcceptRules={handleAcceptRules}
           />
         )}
-        {screen !== 'add' && screen !== 'rules' && (
+        {screen === 'today' && (
+          <TodayMembersScreen
+            members={members}
+            onToggleAttendance={handleToggleAttendance}
+            onSendReminder={handleSendReminder}
+            onOpenProfile={handleOpenProfile}
+          />
+        )}
+        {screen !== 'add' && screen !== 'rules' && screen !== 'today' && (
           <div className="card">
             <p className="muted">
               Screen <strong>{screen}</strong> · Selected member:{' '}
