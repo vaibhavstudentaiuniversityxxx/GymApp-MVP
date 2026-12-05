@@ -1,0 +1,157 @@
+const STORAGE_KEY = 'gymapp_mvp_v1';
+
+export const todayISO = () => new Date().toISOString().slice(0, 10);
+
+export const ISSUE_PRESETS = [
+  'Left dumbbells on the floor',
+  'Threw dumbbells or barbell',
+  'Did not re-rack weight plates',
+  'Lifted too heavy without spotter',
+  'Left machine without wiping',
+];
+
+export const GYM_RULES = [
+  {
+    id: 1,
+    en: 'Put dumbbells and plates back on the rack after every set.',
+    hi: 'हर सेट के बाद डंबल और प्लेट वापस रैक पर रखें।',
+  },
+  {
+    id: 2,
+    en: 'Do not throw or drop dumbbells and barbells on the floor.',
+    hi: 'डंबल और बारबेल को ज़मीन पर न फेंकें और न पटकें।',
+  },
+  {
+    id: 3,
+    en: 'Lift only what you can control safely. Ask a trainer if unsure.',
+    hi: 'उतना ही वजन उठाएं जितना आप सुरक्षित संभाल सकें। पूछने में संकोच न करें।',
+  },
+  {
+    id: 4,
+    en: 'Wipe down benches and machines after use so the next member can train.',
+    hi: 'इस्तेमाल के बाद बेंच और मशीन पोंछ दें ताकि अगला सदस्य इस्तेमाल कर सके।',
+  },
+];
+
+export function getNextStep(warningCount) {
+  if (warningCount === 0) {
+    return {
+      label: 'All good — keep encouraging',
+      tone: 'good',
+      detail: 'No equipment issues logged yet.',
+    };
+  }
+  if (warningCount === 1) {
+    return {
+      label: 'Friendly word',
+      tone: 'warn-low',
+      detail: 'Give a polite, private reminder on the floor.',
+    };
+  }
+  if (warningCount <= 3) {
+    return {
+      label: 'Friendly talk',
+      tone: 'warn-mid',
+      detail: 'Sit down for 2 minutes and explain why re-racking matters.',
+    };
+  }
+  if (warningCount === 4) {
+    return {
+      label: 'Final warning (4/5)',
+      tone: 'warn-high',
+      detail: 'Remind them of the 5-warning rule before action is taken.',
+    };
+  }
+  return {
+    label: 'Action required (5/5 reached)',
+    tone: 'danger',
+    detail: 'Max 5 warnings reached — owner/trainer review or membership pause.',
+  };
+}
+
+function createSeedMembers() {
+  const today = todayISO();
+  const yesterday = new Date(Date.now() - 86400000).toISOString().slice(0, 10);
+  const twoDaysAgo = new Date(Date.now() - 2 * 86400000).toISOString().slice(0, 10);
+
+  return [
+    {
+      id: 'm1',
+      name: 'Rohan Sharma',
+      phone: '98765-00001',
+      joinedDate: twoDaysAgo,
+      rulesAccepted: true,
+      rulesAcceptedAt: `${twoDaysAgo}T08:15:00.000Z`,
+      attendanceDates: [twoDaysAgo, yesterday, today],
+      reminderSentDates: [yesterday],
+      incidents: [
+        {
+          id: 'inc1',
+          type: 'Left dumbbells on the floor',
+          note: 'Left 12.5 kg pair near bench press',
+          date: yesterday,
+        },
+        {
+          id: 'inc2',
+          type: 'Did not re-rack weight plates',
+          note: 'Left 20 kg plates on leg press',
+          date: today,
+        },
+      ],
+    },
+    {
+      id: 'm2',
+      name: 'Aman Verma',
+      phone: '98765-00002',
+      joinedDate: yesterday,
+      rulesAccepted: true,
+      rulesAcceptedAt: `${yesterday}T09:00:00.000Z`,
+      attendanceDates: [yesterday, today],
+      reminderSentDates: [],
+      incidents: [],
+    },
+    {
+      id: 'm3',
+      name: 'Karan Patel',
+      phone: '98765-00003',
+      joinedDate: today,
+      rulesAccepted: false,
+      rulesAcceptedAt: null,
+      attendanceDates: [today],
+      reminderSentDates: [],
+      incidents: [
+        {
+          id: 'inc3',
+          type: 'Threw dumbbells or barbell',
+          note: 'Dropped 15 kg dumbbells after curls',
+          date: today,
+        },
+      ],
+    },
+  ];
+}
+
+export function loadMembers() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (!raw) {
+      const seed = createSeedMembers();
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(seed));
+      return seed;
+    }
+    const parsed = JSON.parse(raw);
+    return Array.isArray(parsed) ? parsed : createSeedMembers();
+  } catch {
+    return createSeedMembers();
+  }
+}
+
+export function saveMembers(members) {
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(members));
+}
+
+export function resetDemoData() {
+  const seed = createSeedMembers();
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(seed));
+  return seed;
+}
