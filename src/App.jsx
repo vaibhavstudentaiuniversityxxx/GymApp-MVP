@@ -4,6 +4,8 @@ import { loadMembers, saveMembers, resetDemoData, todayISO } from './data/store'
 import AddMemberScreen from './screens/AddMemberScreen';
 import RulesGuideScreen from './screens/RulesGuideScreen';
 import TodayMembersScreen from './screens/TodayMembersScreen';
+import LogProblemScreen from './screens/LogProblemScreen';
+import MemberProfileScreen from './screens/MemberProfileScreen';
 
 const SCREENS = [
   { id: 'add', label: 'Add', icon: UserPlus },
@@ -81,6 +83,17 @@ export default function App() {
     setScreen('profile');
   };
 
+  const handleLogProblem = (memberId, incident) => {
+    const next = members.map((m) =>
+      m.id === memberId ? { ...m, incidents: [incident, ...m.incidents] } : m
+    );
+    updateMembers(next);
+    const target = next.find((m) => m.id === memberId);
+    setSelectedMemberId(memberId);
+    setScreen('profile');
+    showToast(`Logged issue for ${target?.name || 'member'}.`);
+  };
+
   const handleReset = () => {
     const fresh = resetDemoData();
     setMembers(fresh);
@@ -120,13 +133,28 @@ export default function App() {
             onOpenProfile={handleOpenProfile}
           />
         )}
-        {screen !== 'add' && screen !== 'rules' && screen !== 'today' && (
-          <div className="card">
-            <p className="muted">
-              Screen <strong>{screen}</strong> · Selected member:{' '}
-              <strong>{members.find((m) => m.id === selectedMemberId)?.name || 'None'}</strong>
-            </p>
-          </div>
+        {screen === 'log' && (
+          <LogProblemScreen
+            members={members}
+            selectedMemberId={selectedMemberId}
+            onSelectMember={setSelectedMemberId}
+            onLogProblem={handleLogProblem}
+          />
+        )}
+        {screen === 'profile' && (
+          <MemberProfileScreen
+            members={members}
+            selectedMemberId={selectedMemberId}
+            onSelectMember={setSelectedMemberId}
+            onGoToRules={(id) => {
+              setSelectedMemberId(id);
+              setScreen('rules');
+            }}
+            onGoToLog={(id) => {
+              setSelectedMemberId(id);
+              setScreen('log');
+            }}
+          />
         )}
       </main>
 
