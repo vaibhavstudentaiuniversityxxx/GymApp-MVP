@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { UserPlus, BookOpen, CalendarCheck, AlertTriangle, User } from 'lucide-react';
-import { loadMembers, resetDemoData } from './data/store';
+import { loadMembers, saveMembers, resetDemoData } from './data/store';
+import AddMemberScreen from './screens/AddMemberScreen';
 
 const SCREENS = [
   { id: 'add', label: 'Add', icon: UserPlus },
@@ -14,11 +15,31 @@ export default function App() {
   const [members, setMembers] = useState(() => loadMembers());
   const [screen, setScreen] = useState('today');
   const [selectedMemberId, setSelectedMemberId] = useState(() => loadMembers()[0]?.id || '');
+  const [toast, setToast] = useState('');
+
+  const showToast = (msg) => {
+    setToast(msg);
+    setTimeout(() => setToast(''), 3500);
+  };
+
+  const updateMembers = (next) => {
+    setMembers(next);
+    saveMembers(next);
+  };
+
+  const handleAddMember = (newMember) => {
+    const next = [newMember, ...members];
+    updateMembers(next);
+    setSelectedMemberId(newMember.id);
+    setScreen('rules');
+    showToast(`Added ${newMember.name}. Show them the Rules Guide next.`);
+  };
 
   const handleReset = () => {
     const fresh = resetDemoData();
     setMembers(fresh);
     setSelectedMemberId(fresh[0]?.id || '');
+    showToast('Demo data reset.');
   };
 
   return (
@@ -34,11 +55,17 @@ export default function App() {
       </header>
 
       <main className="main-content">
-        <div className="card">
-          <p className="muted">
-            Active screen: <strong>{screen}</strong> · Members loaded: <strong>{members.length}</strong>
-          </p>
-        </div>
+        {toast && <div className="toast">{toast}</div>}
+
+        {screen === 'add' && <AddMemberScreen onAddMember={handleAddMember} />}
+        {screen !== 'add' && (
+          <div className="card">
+            <p className="muted">
+              Screen <strong>{screen}</strong> · Selected member:{' '}
+              <strong>{members.find((m) => m.id === selectedMemberId)?.name || 'None'}</strong>
+            </p>
+          </div>
+        )}
       </main>
 
       <nav className="bottom-nav" aria-label="Primary">
