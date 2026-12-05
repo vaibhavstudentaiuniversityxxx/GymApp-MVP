@@ -80,7 +80,7 @@ export default function MemberProfileScreen({
           <div className="card" style={{ margin: 0, padding: 10, textAlign: 'center' }}>
             <div className="muted" style={{ fontSize: '0.75rem' }}>Attendance</div>
             <div style={{ fontWeight: 700, marginTop: 2 }}>
-              {member.attendanceDates.length} days
+              {member.attendanceDates.length} {member.attendanceDates.length === 1 ? 'day' : 'days'}
             </div>
           </div>
           <div className="card" style={{ margin: 0, padding: 10, textAlign: 'center' }}>
