@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { UserPlus, BookOpen, CalendarCheck, AlertTriangle, User } from 'lucide-react';
 import { loadMembers, saveMembers, resetDemoData } from './data/store';
 import AddMemberScreen from './screens/AddMemberScreen';
+import RulesGuideScreen from './screens/RulesGuideScreen';
 
 const SCREENS = [
   { id: 'add', label: 'Add', icon: UserPlus },
@@ -35,6 +36,17 @@ export default function App() {
     showToast(`Added ${newMember.name}. Show them the Rules Guide next.`);
   };
 
+  const handleAcceptRules = (memberId) => {
+    const next = members.map((m) =>
+      m.id === memberId
+        ? { ...m, rulesAccepted: true, rulesAcceptedAt: new Date().toISOString() }
+        : m
+    );
+    updateMembers(next);
+    const target = next.find((m) => m.id === memberId);
+    showToast(`${target?.name || 'Member'} confirmed the rules.`);
+  };
+
   const handleReset = () => {
     const fresh = resetDemoData();
     setMembers(fresh);
@@ -58,7 +70,15 @@ export default function App() {
         {toast && <div className="toast">{toast}</div>}
 
         {screen === 'add' && <AddMemberScreen onAddMember={handleAddMember} />}
-        {screen !== 'add' && (
+        {screen === 'rules' && (
+          <RulesGuideScreen
+            members={members}
+            selectedMemberId={selectedMemberId}
+            onSelectMember={setSelectedMemberId}
+            onAcceptRules={handleAcceptRules}
+          />
+        )}
+        {screen !== 'add' && screen !== 'rules' && (
           <div className="card">
             <p className="muted">
               Screen <strong>{screen}</strong> · Selected member:{' '}
