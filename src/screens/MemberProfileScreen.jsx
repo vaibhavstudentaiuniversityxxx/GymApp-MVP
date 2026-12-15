@@ -1,11 +1,21 @@
-import React from 'react';
-import { ChevronLeft, ChevronRight, CheckCircle2, AlertTriangle, BookOpen } from 'lucide-react';
+import React, { useEffect, useState } from 'react';
+import {
+  AlertTriangle,
+  BookOpen,
+  CheckCircle2,
+  ChevronLeft,
+  ChevronRight,
+  Pencil,
+  Save,
+  Trash2,
+  X,
+} from 'lucide-react';
 import { getNextStep } from '../data/store';
 
 /**
  * Screen 5: Member Profile.
  * Shows rules read status, attendance, problems logged, warning counter (X / 5),
- * clear respectful Next Step, and Back / Forward navigation buttons.
+ * clear respectful Next Step, Back / Forward navigation, and Edit Member details.
  */
 export default function MemberProfileScreen({
   members,
@@ -13,8 +23,24 @@ export default function MemberProfileScreen({
   onSelectMember,
   onGoToRules,
   onGoToLog,
+  onUpdateMember,
+  onDeleteMember,
 }) {
-  if (!members.length) {
+  const [editing, setEditing] = useState(false);
+  const [editName, setEditName] = useState('');
+  const [editPhone, setEditPhone] = useState('');
+
+  const currentIndex = Math.max(
+    0,
+    members.findIndex((m) => m.id === selectedMemberId)
+  );
+  const member = members[currentIndex];
+
+  useEffect(() => {
+    setEditing(false);
+  }, [selectedMemberId]);
+
+  if (!members.length || !member) {
     return (
       <section className="card">
         <h2 className="section-title">Member Profile</h2>
@@ -23,13 +49,24 @@ export default function MemberProfileScreen({
     );
   }
 
-  const currentIndex = Math.max(
-    0,
-    members.findIndex((m) => m.id === selectedMemberId)
-  );
-  const member = members[currentIndex];
   const warnings = member.incidents.length;
   const nextStep = getNextStep(warnings);
+
+  const startEdit = () => {
+    setEditName(member.name);
+    setEditPhone(member.phone);
+    setEditing(true);
+  };
+
+  const handleSaveEdit = (e) => {
+    e.preventDefault();
+    if (!editName.trim() || !editPhone.trim()) return;
+    onUpdateMember(member.id, {
+      name: editName.trim(),
+      phone: editPhone.trim(),
+    });
+    setEditing(false);
+  };
 
   const goPrev = () => {
     const prevIndex = (currentIndex - 1 + members.length) % members.length;
@@ -63,12 +100,70 @@ export default function MemberProfileScreen({
           </button>
         </div>
 
-        <h2 className="section-title" style={{ marginBottom: 2 }}>
-          {member.name}
-        </h2>
-        <p className="muted" style={{ margin: '0 0 12px 0' }}>
-          Phone: {member.phone} · Joined: {member.joinedDate}
-        </p>
+        {!editing ? (
+          <div className="row-between" style={{ alignItems: 'flex-start', marginBottom: 12 }}>
+            <div>
+              <h2 className="section-title" style={{ marginBottom: 2 }}>
+                {member.name}
+              </h2>
+              <p className="muted" style={{ margin: 0 }}>
+                Phone: {member.phone} · Joined: {member.joinedDate}
+              </p>
+            </div>
+            <button type="button" className="btn btn-secondary btn-sm" onClick={startEdit}>
+              <Pencil size={13} /> Edit
+            </button>
+          </div>
+        ) : (
+          <form
+            onSubmit={handleSaveEdit}
+            className="card"
+            style={{ background: 'var(--surface-muted)', marginBottom: 12 }}
+          >
+            <label className="field-label" htmlFor="edit-member-name">
+              Edit Name
+            </label>
+            <input
+              id="edit-member-name"
+              className="input"
+              type="text"
+              value={editName}
+              onChange={(e) => setEditName(e.target.value)}
+            />
+            <label className="field-label" htmlFor="edit-member-phone">
+              Edit Phone
+            </label>
+            <input
+              id="edit-member-phone"
+              className="input"
+              type="tel"
+              value={editPhone}
+              onChange={(e) => setEditPhone(e.target.value)}
+            />
+            <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
+              <button type="submit" className="btn btn-primary btn-sm" style={{ width: 'auto' }}>
+                <Save size={14} /> Save Changes
+              </button>
+              <button
+                type="button"
+                className="btn btn-secondary btn-sm"
+                onClick={() => setEditing(false)}
+              >
+                <X size={14} /> Cancel
+              </button>
+              {members.length > 1 && (
+                <button
+                  type="button"
+                  className="btn btn-secondary btn-sm"
+                  style={{ color: '#b91c1c', marginLeft: 'auto' }}
+                  onClick={() => onDeleteMember(member.id)}
+                >
+                  <Trash2 size={14} /> Remove
+                </button>
+              )}
+            </div>
+          </form>
+        )}
 
         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: 8 }}>
           <div className="card" style={{ margin: 0, padding: 10, textAlign: 'center' }}>

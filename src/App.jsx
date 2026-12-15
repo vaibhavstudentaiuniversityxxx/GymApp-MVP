@@ -109,6 +109,19 @@ export default function App() {
     showToast('Gym rules updated.');
   };
 
+  const handleUpdateMember = (memberId, updates) => {
+    const next = members.map((m) => (m.id === memberId ? { ...m, ...updates } : m));
+    updateMembers(next);
+    showToast(`Updated ${updates.name}.`);
+  };
+
+  const handleDeleteMember = (memberId) => {
+    const next = members.filter((m) => m.id !== memberId);
+    updateMembers(next);
+    setSelectedMemberId(next[0]?.id || '');
+    showToast('Member removed.');
+  };
+
   return (
     <div className="app-shell">
       <header className="app-header">
@@ -164,6 +177,8 @@ export default function App() {
               setSelectedMemberId(id);
               setScreen('log');
             }}
+            onUpdateMember={handleUpdateMember}
+            onDeleteMember={handleDeleteMember}
           />
         )}
       </main>
