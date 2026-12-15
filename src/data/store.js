@@ -1,4 +1,5 @@
 const STORAGE_KEY = 'gymapp_mvp_v1';
+const RULES_KEY = 'gymapp_mvp_rules_v1';
 
 export const todayISO = () => new Date().toISOString().slice(0, 10);
 
@@ -153,5 +154,24 @@ export function saveMembers(members) {
 export function resetDemoData() {
   const seed = createSeedMembers();
   localStorage.setItem(STORAGE_KEY, JSON.stringify(seed));
+  localStorage.setItem(RULES_KEY, JSON.stringify(GYM_RULES));
   return seed;
+}
+
+export function loadRules() {
+  try {
+    const raw = localStorage.getItem(RULES_KEY);
+    if (!raw) {
+      localStorage.setItem(RULES_KEY, JSON.stringify(GYM_RULES));
+      return GYM_RULES;
+    }
+    const parsed = JSON.parse(raw);
+    return Array.isArray(parsed) && parsed.length > 0 ? parsed : GYM_RULES;
+  } catch {
+    return GYM_RULES;
+  }
+}
+
+export function saveRules(rules) {
+  localStorage.setItem(RULES_KEY, JSON.stringify(rules));
 }

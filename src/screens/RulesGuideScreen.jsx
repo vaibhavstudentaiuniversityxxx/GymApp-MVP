@@ -1,17 +1,22 @@
-import React from 'react';
-import { CheckCircle2, ShieldAlert } from 'lucide-react';
-import { GYM_RULES } from '../data/store';
+import React, { useState } from 'react';
+import { CheckCircle2, Pencil, Plus, ShieldAlert, Trash2 } from 'lucide-react';
 
 /**
- * Screen 2: Rules Guide (Member's View).
- * Bilingual English + Hindi rules, max 5 warnings note, and "I understood" confirmation.
+ * Screen 2: Rules Guide (Member's View + Trainer Rule Editor).
+ * Bilingual English + Hindi rules, max 5 warnings note, "I understood" confirmation,
+ * and ability to add or remove rules.
  */
 export default function RulesGuideScreen({
   members,
+  rules,
   selectedMemberId,
   onSelectMember,
   onAcceptRules,
+  onUpdateRules,
 }) {
+  const [editing, setEditing] = useState(false);
+  const [newEn, setNewEn] = useState('');
+  const [newHi, setNewHi] = useState('');
   const member = members.find((m) => m.id === selectedMemberId) || members[0];
 
   if (!member) {
@@ -22,6 +27,23 @@ export default function RulesGuideScreen({
       </section>
     );
   }
+
+  const handleAddRule = (e) => {
+    e.preventDefault();
+    if (!newEn.trim()) return;
+    const next = [
+      ...rules,
+      { id: Date.now(), en: newEn.trim(), hi: newHi.trim() },
+    ];
+    onUpdateRules(next);
+    setNewEn('');
+    setNewHi('');
+  };
+
+  const handleRemoveRule = (ruleId) => {
+    if (rules.length <= 1) return;
+    onUpdateRules(rules.filter((r) => r.id !== ruleId));
+  };
 
   return (
     <section aria-label="Gym rules guide">
@@ -49,23 +71,82 @@ export default function RulesGuideScreen({
           <h2 className="section-title" style={{ margin: 0 }}>
             Gym Equipment Rules
           </h2>
-          {member.rulesAccepted ? (
-            <span className="badge badge-good">
-              <CheckCircle2 size={14} /> Understood
-            </span>
-          ) : (
-            <span className="badge badge-warn">Not confirmed yet</span>
-          )}
+          <div style={{ display: 'flex', gap: 6, alignItems: 'center' }}>
+            <button
+              type="button"
+              className="btn btn-secondary btn-sm"
+              onClick={() => setEditing((v) => !v)}
+            >
+              <Pencil size={13} />
+              {editing ? 'Done' : 'Edit Rules'}
+            </button>
+            {member.rulesAccepted ? (
+              <span className="badge badge-good">
+                <CheckCircle2 size={14} /> Understood
+              </span>
+            ) : (
+              <span className="badge badge-warn">Pending</span>
+            )}
+          </div>
         </div>
 
         <ol style={{ paddingLeft: 18, margin: '0 0 14px 0' }}>
-          {GYM_RULES.map((rule) => (
+          {rules.map((rule) => (
             <li key={rule.id} style={{ marginBottom: 12 }}>
-              <div style={{ fontWeight: 600 }}>{rule.en}</div>
-              <div className="muted">{rule.hi}</div>
+              <div className="row-between" style={{ alignItems: 'flex-start' }}>
+                <div>
+                  <div style={{ fontWeight: 600 }}>{rule.en}</div>
+                  {rule.hi && <div className="muted">{rule.hi}</div>}
+                </div>
+                {editing && (
+                  <button
+                    type="button"
+                    className="btn btn-secondary btn-sm"
+                    aria-label={`Remove rule ${rule.en}`}
+                    disabled={rules.length <= 1}
+                    onClick={() => handleRemoveRule(rule.id)}
+                  >
+                    <Trash2 size={14} color="#b91c1c" />
+                  </button>
+                )}
+              </div>
             </li>
           ))}
         </ol>
+
+        {editing && (
+          <form
+            onSubmit={handleAddRule}
+            className="card"
+            style={{ background: 'var(--surface-muted)', marginBottom: 14 }}
+          >
+            <label className="field-label" htmlFor="new-rule-en">
+              Add a new rule (English)
+            </label>
+            <input
+              id="new-rule-en"
+              className="input"
+              type="text"
+              placeholder="e.g., Wear clean gym shoes inside."
+              value={newEn}
+              onChange={(e) => setNewEn(e.target.value)}
+            />
+            <label className="field-label" htmlFor="new-rule-hi">
+              Hindi translation (optional)
+            </label>
+            <input
+              id="new-rule-hi"
+              className="input"
+              type="text"
+              placeholder="e.g., जिम के अंदर साफ जूते पहनें।"
+              value={newHi}
+              onChange={(e) => setNewHi(e.target.value)}
+            />
+            <button type="submit" className="btn btn-secondary btn-sm">
+              <Plus size={14} /> Add Rule
+            </button>
+          </form>
+        )}
 
         <div
           className="card"

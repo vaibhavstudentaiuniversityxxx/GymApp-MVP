@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { UserPlus, BookOpen, CalendarCheck, AlertTriangle, User } from 'lucide-react';
-import { loadMembers, saveMembers, resetDemoData, todayISO } from './data/store';
+import { loadMembers, saveMembers, loadRules, saveRules, resetDemoData, todayISO } from './data/store';
 import AddMemberScreen from './screens/AddMemberScreen';
 import RulesGuideScreen from './screens/RulesGuideScreen';
 import TodayMembersScreen from './screens/TodayMembersScreen';
@@ -17,6 +17,7 @@ const SCREENS = [
 
 export default function App() {
   const [members, setMembers] = useState(() => loadMembers());
+  const [rules, setRules] = useState(() => loadRules());
   const [screen, setScreen] = useState('today');
   const [selectedMemberId, setSelectedMemberId] = useState(() => loadMembers()[0]?.id || '');
   const [toast, setToast] = useState('');
@@ -97,8 +98,15 @@ export default function App() {
   const handleReset = () => {
     const fresh = resetDemoData();
     setMembers(fresh);
+    setRules(loadRules());
     setSelectedMemberId(fresh[0]?.id || '');
     showToast('Demo data reset.');
+  };
+
+  const handleUpdateRules = (nextRules) => {
+    setRules(nextRules);
+    saveRules(nextRules);
+    showToast('Gym rules updated.');
   };
 
   return (
@@ -120,9 +128,11 @@ export default function App() {
         {screen === 'rules' && (
           <RulesGuideScreen
             members={members}
+            rules={rules}
             selectedMemberId={selectedMemberId}
             onSelectMember={setSelectedMemberId}
             onAcceptRules={handleAcceptRules}
+            onUpdateRules={handleUpdateRules}
           />
         )}
         {screen === 'today' && (
