@@ -1,23 +1,24 @@
 import React, { useState } from 'react';
-import { AlertTriangle } from 'lucide-react';
+import { AlertTriangle, CheckSquare, Square } from 'lucide-react';
 import { ISSUE_PRESETS, todayISO } from '../data/store';
 
 /**
- * Screen 4: Log a Problem (2-tap logging).
- * Pick member, pick what happened (preset chip or note), auto-filled today's date, Save.
+ * Screen 4: Log a Problem (Checklist-based 2-tap logging).
+ * Pick member, tick one or more equipment issues from the checklist, add optional note, Save.
  */
 export default function LogProblemScreen({
   members,
   selectedMemberId,
   onSelectMember,
-  onLogProblem,
+  onLogProblems,
 }) {
   const activeId = members.some((m) => m.id === selectedMemberId)
     ? selectedMemberId
     : members[0]?.id || '';
 
-  const [issueType, setIssueType] = useState(ISSUE_PRESETS[0]);
+  const [selectedIssues, setSelectedIssues] = useState([ISSUE_PRESETS[0]]);
   const [note, setNote] = useState('');
+  const [error, setError] = useState('');
   const today = todayISO();
 
   if (!members.length) {
@@ -29,22 +30,40 @@ export default function LogProblemScreen({
     );
   }
 
+  const toggleIssue = (preset) => {
+    setError('');
+    setSelectedIssues((prev) =>
+      prev.includes(preset) ? prev.filter((item) => item !== preset) : [...prev, preset]
+    );
+  };
+
   const handleSubmit = (e) => {
     e.preventDefault();
-    onLogProblem(activeId, {
-      id: `inc_${Date.now()}`,
-      type: issueType,
+    if (selectedIssues.length === 0 && !note.trim()) {
+      setError('Please tick at least one complaint from the checklist or add a note.');
+      return;
+    }
+
+    const typesToLog = selectedIssues.length > 0 ? selectedIssues : ['Other equipment issue'];
+    const baseTime = Date.now();
+    const incidents = typesToLog.map((type, idx) => ({
+      id: `inc_${baseTime}_${idx}`,
+      type,
       note: note.trim(),
       date: today,
-    });
+    }));
+
+    onLogProblems(activeId, incidents);
     setNote('');
+    setSelectedIssues([ISSUE_PRESETS[0]]);
+    setError('');
   };
 
   return (
     <section className="card" aria-label="Log a problem">
       <h2 className="section-title">Log a Problem</h2>
       <p className="muted" style={{ marginTop: 0, marginBottom: 14 }}>
-        Two-tap logging: select the member and what happened today ({today}).
+        Select the member and tick what happened today ({today}).
       </p>
 
       <form onSubmit={handleSubmit}>
@@ -64,18 +83,39 @@ export default function LogProblemScreen({
           ))}
         </select>
 
-        <span className="field-label">2. What happened?</span>
-        <div className="chip-grid" role="group" aria-label="Problem type">
-          {ISSUE_PRESETS.map((preset) => (
-            <button
-              key={preset}
-              type="button"
-              className={`chip ${issueType === preset ? 'selected' : ''}`}
-              onClick={() => setIssueType(preset)}
-            >
-              {preset}
-            </button>
-          ))}
+        <span className="field-label">2. Complaint Checklist (tick one or more)</span>
+        <div
+          role="group"
+          aria-label="Complaint checklist"
+          style={{ display: 'flex', flexDirection: 'column', gap: 8, marginBottom: 12 }}
+        >
+          {ISSUE_PRESETS.map((preset) => {
+            const checked = selectedIssues.includes(preset);
+            return (
+              <button
+                key={preset}
+                type="button"
+                onClick={() => toggleIssue(preset)}
+                style={{
+                  display: 'flex',
+                  alignItems: 'center',
+                  gap: 10,
+                  padding: '10px 12px',
+                  borderRadius: 10,
+                  border: `1px solid ${checked ? 'var(--primary)' : 'var(--border)'}`,
+                  background: checked ? 'var(--primary-soft)' : 'var(--surface)',
+                  color: checked ? 'var(--primary)' : 'var(--text)',
+                  fontWeight: checked ? 700 : 500,
+                  fontSize: '0.9rem',
+                  textAlign: 'left',
+                  cursor: 'pointer',
+                }}
+              >
+                {checked ? <CheckSquare size={18} /> : <Square size={18} />}
+                <span>{preset}</span>
+              </button>
+            );
+          })}
         </div>
 
         <label className="field-label" htmlFor="log-note">
@@ -90,9 +130,15 @@ export default function LogProblemScreen({
           onChange={(e) => setNote(e.target.value)}
         />
 
+        {error && (
+          <p className="badge badge-danger" style={{ marginBottom: 12 }}>
+            {error}
+          </p>
+        )}
+
         <button type="submit" className="btn btn-primary">
           <AlertTriangle size={18} />
-          Save Problem &amp; View Profile
+          Save Complaint ({selectedIssues.length || 1}) &amp; View Profile
         </button>
       </form>
     </section>

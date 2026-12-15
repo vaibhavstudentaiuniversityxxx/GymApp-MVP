@@ -83,15 +83,15 @@ export default function App() {
     setScreen('profile');
   };
 
-  const handleLogProblem = (memberId, incident) => {
+  const handleLogProblems = (memberId, newIncidents) => {
     const next = members.map((m) =>
-      m.id === memberId ? { ...m, incidents: [incident, ...m.incidents] } : m
+      m.id === memberId ? { ...m, incidents: [...newIncidents, ...m.incidents] } : m
     );
     updateMembers(next);
     const target = next.find((m) => m.id === memberId);
     setSelectedMemberId(memberId);
     setScreen('profile');
-    showToast(`Logged issue for ${target?.name || 'member'}.`);
+    showToast(`Logged ${newIncidents.length} complaint(s) for ${target?.name || 'member'}.`);
   };
 
   const handleReset = () => {
@@ -138,7 +138,7 @@ export default function App() {
             members={members}
             selectedMemberId={selectedMemberId}
             onSelectMember={setSelectedMemberId}
-            onLogProblem={handleLogProblem}
+            onLogProblems={handleLogProblems}
           />
         )}
         {screen === 'profile' && (
