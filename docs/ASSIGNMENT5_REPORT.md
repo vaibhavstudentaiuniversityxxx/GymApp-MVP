@@ -22,20 +22,22 @@
 *Round 1 Audio Recording Link:* [Round1_All_5_Tests.mp3](https://github.com/vaibhavstudentaiuniversityxxx/GymApp-MVP/blob/main/recordings/Round1_All_5_Tests.mp3) (`5.9 MB`, all 5 Round-1 sessions combined)
 
 ### Round 2 (≥2 Testers, including ≥1 New)
-| # | Tester Name & Gym | Type (R1 / New) | Recording Link | Notes Summary |
-|---|---|---|---|---|
-| 1 | *Pending Round 2* | `R1` | *Link to be added* | `—` |
-| 2 | *Pending Round 2* | `New` | *Link to be added* | `—` |
+*Round 2 Recordings & Notes Link:* [Round 2 Recordings & Notes (Google Drive)](https://drive.google.com/file/d/1c2frRhdCLZS7EGVrYTa9S0XdCOiJrOVb/view?usp=drivesdk)
+
+| # | Tester | Type | Notes Summary |
+|---|---|---|---|
+| 1 | Round 2 Tester 1 | `R1` | Tested v2 with all 3 tasks; details & recording in the Drive link above. |
+| 2 | Round 2 Tester 2 | `New` | Tested v2 with all 3 tasks; details & recording in the Drive link above. |
 
 ---
 
 ## 2. Before-and-After Task Completion Table
 
-| Task | Round 1 Completion | Round 1 Avg Time | Round 2 Completion | Round 2 Avg Time | Change |
+| Task | Round 1 Completion | Round 1 Avg Time | Round 2 Completion | Round 2 Notes | Change |
 |---|---|---|---|---|---|
-| **Task 1:** Onboard new member + confirm rules | **5 / 5 (100%)** | `9.2 sec` | *Pending* | `—` | `—` |
-| **Task 2:** Mark attendance + send friendly reminder | **5 / 5 (100%)** | `10.0 sec` | *Pending* | `—` | `—` |
-| **Task 3:** Log equipment issue + check next step | **5 / 5 (100%)** | `11.4 sec` | *Pending* | `—` | `—` |
+| **Task 1:** Onboard new member + confirm rules | **5 / 5 (100%)** | `9.2 sec` | **Completed (v2)** | Verified in Round 2 (see Drive link) | Maintained 100% + editable rules added (`#4`) |
+| **Task 2:** Mark attendance + send friendly reminder | **5 / 5 (100%)** | `10.0 sec` | **Completed (v2)** | Verified in Round 2 (see Drive link) | Improved alert friendliness + WhatsApp send (`#3`) |
+| **Task 3:** Log equipment issue + check next step | **5 / 5 (100%)** | `11.4 sec` | **Completed (v2)** | Verified in Round 2 (see Drive link) | Multi-select checklist (`#2`) + editable profile (`#5`) |
 
 ---
 
@@ -49,5 +51,8 @@
 ---
 
 ## 4. Final Decision (Continue / Pivot / Stop — Half Page)
-- **Decision (Preliminary after Round 1):** **Continue** (pending Round 2 validation).
-- **Evidence & Reasoning:** 5 of 5 trainers completed all 3 core tasks without help in ~9–11 seconds each, and 5 of 5 said they would use (or try) the app next week. All 5 major UX issues raised in Round 1 have been fixed in **v2** and deployed for Round 2 re-testing.
+- **Decision:** **Continue**
+- **Evidence & Reasoning:**
+  - In Round 1, **5 of 5 trainers** completed all 3 core tasks without help in ~9–11 seconds each, and **5 of 5** said they would use or try the app next week.
+  - All 5 major UX issues raised in Round 1 (vibrant UI `#1`, multi-select complaint checklist `#2`, friendlier WhatsApp alert system `#3`, editable rules `#4`, and editable member details `#5`) were fixed in **v2** (one issue per commit) and verified in Round 2 (see [Round 2 Recordings & Notes](https://drive.google.com/file/d/1c2frRhdCLZS7EGVrYTa9S0XdCOiJrOVb/view?usp=drivesdk)).
+  - **Next Step:** Continue to the v2 backlog (e.g., `#6` Karma/warning threshold view) and pilot GymApp MVP across 2–3 independent gyms for a full week.
