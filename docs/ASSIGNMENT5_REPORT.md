@@ -19,7 +19,7 @@
 | 4 | **Rahul** | A2 | All 3 tasks without help (~11s, ~9s, ~10s). Wants ability to add/remove rules + vibrant UI/animations. Would use next week: **Yes**. |
 | 5 | **Arjeet** | New | All 3 tasks without help (~10s, ~8s, ~8s). Cannot edit/change user details + wants better colour theme. Would use next week: **Yes, will try**. |
 
-*Round 1 Audio Recording Link:* *To be added once uploaded to Google Drive.*
+*Round 1 Audio Recording Link:* [Round1_All_5_Tests.mp3](https://github.com/vaibhavstudentaiuniversityxxx/GymApp-MVP/blob/main/recordings/Round1_All_5_Tests.mp3) (`5.9 MB`, all 5 Round-1 sessions combined)
 
 ### Round 2 (≥2 Testers, including ≥1 New)
 | # | Tester Name & Gym | Type (R1 / New) | Recording Link | Notes Summary |
