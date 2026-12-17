@@ -1,6 +1,15 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { UserPlus, BookOpen, CalendarCheck, AlertTriangle, User } from 'lucide-react';
-import { loadMembers, saveMembers, loadRules, saveRules, resetDemoData, todayISO } from './data/store';
+import {
+  loadMembers,
+  saveMembers,
+  loadRules,
+  saveRules,
+  resetDemoData,
+  subscribeToMembers,
+  subscribeToRules,
+  todayISO,
+} from './data/store';
 import AddMemberScreen from './screens/AddMemberScreen';
 import RulesGuideScreen from './screens/RulesGuideScreen';
 import TodayMembersScreen from './screens/TodayMembersScreen';
@@ -21,6 +30,19 @@ export default function App() {
   const [screen, setScreen] = useState('today');
   const [selectedMemberId, setSelectedMemberId] = useState(() => loadMembers()[0]?.id || '');
   const [toast, setToast] = useState('');
+
+  useEffect(() => {
+    const unsubMembers = subscribeToMembers((cloudMembers) => {
+      setMembers(cloudMembers);
+    });
+    const unsubRules = subscribeToRules((cloudRules) => {
+      setRules(cloudRules);
+    });
+    return () => {
+      unsubMembers();
+      unsubRules();
+    };
+  }, []);
 
   const showToast = (msg) => {
     setToast(msg);

@@ -1,5 +1,10 @@
+import { doc, onSnapshot, setDoc } from 'firebase/firestore';
+import { db } from '../firebase';
+
 const STORAGE_KEY = 'gymapp_mvp_v1';
 const RULES_KEY = 'gymapp_mvp_rules_v1';
+const MEMBERS_DOC = doc(db, 'gymapp_mvp', 'members');
+const RULES_DOC = doc(db, 'gymapp_mvp', 'rules');
 
 export const todayISO = () => new Date().toISOString().slice(0, 10);
 
@@ -149,12 +154,15 @@ export function loadMembers() {
 
 export function saveMembers(members) {
   localStorage.setItem(STORAGE_KEY, JSON.stringify(members));
+  setDoc(MEMBERS_DOC, { items: members }).catch(() => {});
 }
 
 export function resetDemoData() {
   const seed = createSeedMembers();
   localStorage.setItem(STORAGE_KEY, JSON.stringify(seed));
   localStorage.setItem(RULES_KEY, JSON.stringify(GYM_RULES));
+  setDoc(MEMBERS_DOC, { items: seed }).catch(() => {});
+  setDoc(RULES_DOC, { items: GYM_RULES }).catch(() => {});
   return seed;
 }
 
@@ -174,4 +182,39 @@ export function loadRules() {
 
 export function saveRules(rules) {
   localStorage.setItem(RULES_KEY, JSON.stringify(rules));
+  setDoc(RULES_DOC, { items: rules }).catch(() => {});
+}
+
+export function subscribeToMembers(onData) {
+  return onSnapshot(
+    MEMBERS_DOC,
+    (snap) => {
+      if (snap.exists() && Array.isArray(snap.data().items)) {
+        const items = snap.data().items;
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(items));
+        onData(items);
+      } else {
+        const seed = loadMembers();
+        setDoc(MEMBERS_DOC, { items: seed }).catch(() => {});
+      }
+    },
+    () => {}
+  );
+}
+
+export function subscribeToRules(onData) {
+  return onSnapshot(
+    RULES_DOC,
+    (snap) => {
+      if (snap.exists() && Array.isArray(snap.data().items) && snap.data().items.length > 0) {
+        const items = snap.data().items;
+        localStorage.setItem(RULES_KEY, JSON.stringify(items));
+        onData(items);
+      } else {
+        const seed = loadRules();
+        setDoc(RULES_DOC, { items: seed }).catch(() => {});
+      }
+    },
+    () => {}
+  );
 }
