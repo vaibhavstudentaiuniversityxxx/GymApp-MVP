@@ -114,6 +114,9 @@ export default function App() {
     const next = [...accounts, newAcc];
     setAccounts(next);
     saveAccounts(next);
+    saveMembers(newAcc.id, []);
+    setMembers([]);
+    setSelectedMemberId('');
     setCurrentUser(newAcc);
     setAppMode(null);
   };
@@ -256,6 +259,19 @@ export default function App() {
           </p>
         </div>
         <div style={{ display: 'flex', gap: 6, alignItems: 'center' }}>
+          <button
+            type="button"
+            className="btn btn-secondary btn-sm"
+            onClick={() => {
+              if (appMode === 'modern' && modernScreen !== 'hub') {
+                setModernScreen('hub');
+              } else {
+                setAppMode(null);
+              }
+            }}
+          >
+            &larr; Back
+          </button>
           <select
             aria-label="Theme"
             value={theme}
