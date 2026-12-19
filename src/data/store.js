@@ -3,8 +3,39 @@ import { db } from '../firebase';
 
 const STORAGE_KEY = 'gymapp_mvp_v1';
 const RULES_KEY = 'gymapp_mvp_rules_v1';
+const ACCOUNTS_KEY = 'gymbook_accounts_v1';
 const MEMBERS_DOC = doc(db, 'gymapp_mvp', 'members');
 const RULES_DOC = doc(db, 'gymapp_mvp', 'rules');
+const ACCOUNTS_DOC = doc(db, 'gymapp_mvp', 'accounts');
+
+export function addDaysISO(dateStr, days) {
+  const base = dateStr ? new Date(dateStr) : new Date();
+  base.setDate(base.getDate() + Number(days || 30));
+  return base.toISOString().slice(0, 10);
+}
+
+export function normalizeMember(m) {
+  const joined = m.startDate || m.joinedDate || todayISO();
+  const cycleDays = Number(m.feeCycleDays || 30);
+  return {
+    ...m,
+    startDate: joined,
+    gender: m.gender || 'Male',
+    age: m.age || '',
+    healthIssue: m.healthIssue || 'None',
+    email: m.email || '',
+    feePaid: Number(m.feePaid ?? 1500),
+    feeDueAmount: Number(m.feeDueAmount ?? 0),
+    feeCycleDays: cycleDays,
+    nextDueDate: m.nextDueDate || addDaysISO(joined, cycleDays),
+    customRules: Array.isArray(m.customRules) ? m.customRules : [],
+    exercises: Array.isArray(m.exercises) ? m.exercises : [],
+    reminders: Array.isArray(m.reminders) ? m.reminders : [],
+    incidents: Array.isArray(m.incidents) ? m.incidents : [],
+    attendanceDates: Array.isArray(m.attendanceDates) ? m.attendanceDates : [],
+    reminderSentDates: Array.isArray(m.reminderSentDates) ? m.reminderSentDates : [],
+  };
+}
 
 export const todayISO = () => new Date().toISOString().slice(0, 10);
 
@@ -213,6 +244,35 @@ export function subscribeToRules(onData) {
       } else {
         const seed = loadRules();
         setDoc(RULES_DOC, { items: seed }).catch(() => {});
+      }
+    },
+    () => {}
+  );
+}
+
+export function loadAccounts() {
+  try {
+    const raw = localStorage.getItem(ACCOUNTS_KEY);
+    const parsed = raw ? JSON.parse(raw) : [];
+    return Array.isArray(parsed) ? parsed : [];
+  } catch {
+    return [];
+  }
+}
+
+export function saveAccounts(accounts) {
+  localStorage.setItem(ACCOUNTS_KEY, JSON.stringify(accounts));
+  setDoc(ACCOUNTS_DOC, { items: accounts }).catch(() => {});
+}
+
+export function subscribeToAccounts(onData) {
+  return onSnapshot(
+    ACCOUNTS_DOC,
+    (snap) => {
+      if (snap.exists() && Array.isArray(snap.data().items)) {
+        const items = snap.data().items;
+        localStorage.setItem(ACCOUNTS_KEY, JSON.stringify(items));
+        onData(items);
       }
     },
     () => {}

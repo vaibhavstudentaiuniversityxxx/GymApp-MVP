@@ -5,18 +5,30 @@ import {
   saveMembers,
   loadRules,
   saveRules,
+  loadAccounts,
+  saveAccounts,
   resetDemoData,
   subscribeToMembers,
   subscribeToRules,
+  subscribeToAccounts,
+  normalizeMember,
   todayISO,
 } from './data/store';
+import WelcomeAuthScreen from './screens/WelcomeAuthScreen';
+import ModeSelectScreen from './screens/ModeSelectScreen';
 import AddMemberScreen from './screens/AddMemberScreen';
 import RulesGuideScreen from './screens/RulesGuideScreen';
 import TodayMembersScreen from './screens/TodayMembersScreen';
 import LogProblemScreen from './screens/LogProblemScreen';
 import MemberProfileScreen from './screens/MemberProfileScreen';
+import ModernHubScreen from './screens/ModernHubScreen';
+import ModernAddMemberScreen from './screens/ModernAddMemberScreen';
+import ModernSeeMembersScreen from './screens/ModernSeeMembersScreen';
+import ModernAttendanceScreen from './screens/ModernAttendanceScreen';
+import ModernMoneyScreen from './screens/ModernMoneyScreen';
+import ModernProfileScreen from './screens/ModernProfileScreen';
 
-const SCREENS = [
+const OLD_SCREENS = [
   { id: 'add', label: 'Add', icon: UserPlus },
   { id: 'rules', label: 'Rules', icon: BookOpen },
   { id: 'today', label: 'Today', icon: CalendarCheck },
@@ -25,22 +37,32 @@ const SCREENS = [
 ];
 
 export default function App() {
-  const [members, setMembers] = useState(() => loadMembers());
+  const [members, setMembers] = useState(() => loadMembers().map(normalizeMember));
   const [rules, setRules] = useState(() => loadRules());
-  const [screen, setScreen] = useState('today');
+  const [accounts, setAccounts] = useState(() => loadAccounts());
+  const [currentUser, setCurrentUser] = useState(null);
+  const [appMode, setAppMode] = useState(null); // null | 'modern' | 'old1990s'
+
+  const [oldScreen, setOldScreen] = useState('today');
+  const [modernScreen, setModernScreen] = useState('hub'); // 'hub' | 'see' | 'add' | 'attendance' | 'money' | 'profile' | 'complain'
+  const [profileFocus, setProfileFocus] = useState('overview');
   const [selectedMemberId, setSelectedMemberId] = useState(() => loadMembers()[0]?.id || '');
   const [toast, setToast] = useState('');
 
   useEffect(() => {
     const unsubMembers = subscribeToMembers((cloudMembers) => {
-      setMembers(cloudMembers);
+      setMembers(cloudMembers.map(normalizeMember));
     });
     const unsubRules = subscribeToRules((cloudRules) => {
       setRules(cloudRules);
     });
+    const unsubAccounts = subscribeToAccounts((cloudAccounts) => {
+      setAccounts(cloudAccounts);
+    });
     return () => {
       unsubMembers();
       unsubRules();
+      unsubAccounts();
     };
   }, []);
 
@@ -50,16 +72,30 @@ export default function App() {
   };
 
   const updateMembers = (next) => {
-    setMembers(next);
-    saveMembers(next);
+    const normalized = next.map(normalizeMember);
+    setMembers(normalized);
+    saveMembers(normalized);
   };
 
-  const handleAddMember = (newMember) => {
-    const next = [newMember, ...members];
+  const handleRegister = (newAcc) => {
+    const next = [...accounts, newAcc];
+    setAccounts(next);
+    saveAccounts(next);
+    setCurrentUser(newAcc);
+    setAppMode(null);
+  };
+
+  const handleAddMember = (newMember, goToOldRules = false) => {
+    const next = [normalizeMember(newMember), ...members];
     updateMembers(next);
     setSelectedMemberId(newMember.id);
-    setScreen('rules');
-    showToast(`Added ${newMember.name}. Show them the Rules Guide next.`);
+    if (goToOldRules) {
+      setOldScreen('rules');
+      showToast(`Added ${newMember.name}. Show them the Rules Guide next.`);
+    } else {
+      setModernScreen('see');
+      showToast(`Added ${newMember.name} to Gym Book.`);
+    }
   };
 
   const handleAcceptRules = (memberId) => {
@@ -101,11 +137,6 @@ export default function App() {
     updateMembers(next);
   };
 
-  const handleOpenProfile = (memberId) => {
-    setSelectedMemberId(memberId);
-    setScreen('profile');
-  };
-
   const handleLogProblems = (memberId, newIncidents) => {
     const next = members.map((m) =>
       m.id === memberId ? { ...m, incidents: [...newIncidents, ...m.incidents] } : m
@@ -113,12 +144,17 @@ export default function App() {
     updateMembers(next);
     const target = next.find((m) => m.id === memberId);
     setSelectedMemberId(memberId);
-    setScreen('profile');
+    if (appMode === 'old1990s') {
+      setOldScreen('profile');
+    } else {
+      setProfileFocus('overview');
+      setModernScreen('profile');
+    }
     showToast(`Logged ${newIncidents.length} complaint(s) for ${target?.name || 'member'}.`);
   };
 
   const handleReset = () => {
-    const fresh = resetDemoData();
+    const fresh = resetDemoData().map(normalizeMember);
     setMembers(fresh);
     setRules(loadRules());
     setSelectedMemberId(fresh[0]?.id || '');
@@ -134,7 +170,7 @@ export default function App() {
   const handleUpdateMember = (memberId, updates) => {
     const next = members.map((m) => (m.id === memberId ? { ...m, ...updates } : m));
     updateMembers(next);
-    showToast(`Updated ${updates.name}.`);
+    showToast('Member updated.');
   };
 
   const handleDeleteMember = (memberId) => {
@@ -144,80 +180,226 @@ export default function App() {
     showToast('Member removed.');
   };
 
+  if (!currentUser) {
+    return (
+      <WelcomeAuthScreen
+        accounts={accounts}
+        onLogin={(acc) => {
+          setCurrentUser(acc);
+          setAppMode(null);
+        }}
+        onRegister={handleRegister}
+        onDemo={() => {
+          setCurrentUser({ id: 'demo', name: 'Guest (Demo)', role: 'demo' });
+          setAppMode(null);
+        }}
+      />
+    );
+  }
+
+  if (!appMode) {
+    return (
+      <ModeSelectScreen
+        currentUser={currentUser}
+        onSelectMode={(mode) => {
+          setAppMode(mode);
+          setModernScreen('hub');
+        }}
+        onLogout={() => {
+          setCurrentUser(null);
+          setAppMode(null);
+        }}
+      />
+    );
+  }
+
   return (
     <div className="app-shell">
       <header className="app-header">
         <div>
-          <h1 className="app-title">GymApp MVP</h1>
-          <p className="app-subtitle">New member onboarding &amp; equipment etiquette</p>
+          <h1 className="app-title">Gym Book</h1>
+          <p className="app-subtitle">
+            {currentUser.name} · {appMode === 'modern' ? 'Modern' : 'Old 1990s'}
+          </p>
         </div>
-        <button type="button" className="btn btn-secondary btn-sm" onClick={handleReset}>
-          Reset Demo
-        </button>
+        <div style={{ display: 'flex', gap: 6 }}>
+          <button
+            type="button"
+            className="btn btn-secondary btn-sm"
+            onClick={() => setAppMode(null)}
+          >
+            Mode
+          </button>
+          <button type="button" className="btn btn-secondary btn-sm" onClick={handleReset}>
+            Reset
+          </button>
+        </div>
       </header>
 
       <main className="main-content">
         {toast && <div className="toast">{toast}</div>}
 
-        {screen === 'add' && <AddMemberScreen onAddMember={handleAddMember} />}
-        {screen === 'rules' && (
-          <RulesGuideScreen
-            members={members}
-            rules={rules}
-            selectedMemberId={selectedMemberId}
-            onSelectMember={setSelectedMemberId}
-            onAcceptRules={handleAcceptRules}
-            onUpdateRules={handleUpdateRules}
-          />
+        {appMode === 'old1990s' && (
+          <>
+            {oldScreen === 'add' && (
+              <AddMemberScreen onAddMember={(m) => handleAddMember(m, true)} />
+            )}
+            {oldScreen === 'rules' && (
+              <RulesGuideScreen
+                members={members}
+                rules={rules}
+                selectedMemberId={selectedMemberId}
+                onSelectMember={setSelectedMemberId}
+                onAcceptRules={handleAcceptRules}
+                onUpdateRules={handleUpdateRules}
+              />
+            )}
+            {oldScreen === 'today' && (
+              <TodayMembersScreen
+                members={members}
+                onToggleAttendance={handleToggleAttendance}
+                onSendReminder={handleSendReminder}
+                onOpenProfile={(id) => {
+                  setSelectedMemberId(id);
+                  setOldScreen('profile');
+                }}
+              />
+            )}
+            {oldScreen === 'log' && (
+              <LogProblemScreen
+                members={members}
+                selectedMemberId={selectedMemberId}
+                onSelectMember={setSelectedMemberId}
+                onLogProblems={handleLogProblems}
+              />
+            )}
+            {oldScreen === 'profile' && (
+              <MemberProfileScreen
+                members={members}
+                selectedMemberId={selectedMemberId}
+                onSelectMember={setSelectedMemberId}
+                onGoToRules={(id) => {
+                  setSelectedMemberId(id);
+                  setOldScreen('rules');
+                }}
+                onGoToLog={(id) => {
+                  setSelectedMemberId(id);
+                  setOldScreen('log');
+                }}
+                onUpdateMember={handleUpdateMember}
+                onDeleteMember={handleDeleteMember}
+              />
+            )}
+          </>
         )}
-        {screen === 'today' && (
-          <TodayMembersScreen
-            members={members}
-            onToggleAttendance={handleToggleAttendance}
-            onSendReminder={handleSendReminder}
-            onOpenProfile={handleOpenProfile}
-          />
-        )}
-        {screen === 'log' && (
-          <LogProblemScreen
-            members={members}
-            selectedMemberId={selectedMemberId}
-            onSelectMember={setSelectedMemberId}
-            onLogProblems={handleLogProblems}
-          />
-        )}
-        {screen === 'profile' && (
-          <MemberProfileScreen
-            members={members}
-            selectedMemberId={selectedMemberId}
-            onSelectMember={setSelectedMemberId}
-            onGoToRules={(id) => {
-              setSelectedMemberId(id);
-              setScreen('rules');
-            }}
-            onGoToLog={(id) => {
-              setSelectedMemberId(id);
-              setScreen('log');
-            }}
-            onUpdateMember={handleUpdateMember}
-            onDeleteMember={handleDeleteMember}
-          />
+
+        {appMode === 'modern' && (
+          <>
+            {modernScreen === 'hub' && (
+              <ModernHubScreen
+                membersCount={members.length}
+                onNavigate={(dest) => {
+                  setProfileFocus('overview');
+                  setModernScreen(dest);
+                }}
+              />
+            )}
+            {modernScreen === 'add' && (
+              <ModernAddMemberScreen
+                onAddMember={(m) => handleAddMember(m, false)}
+                onBack={() => setModernScreen('hub')}
+              />
+            )}
+            {modernScreen === 'see' && (
+              <ModernSeeMembersScreen
+                members={members}
+                onBack={() => setModernScreen('hub')}
+                onOpenProfile={(id) => {
+                  setSelectedMemberId(id);
+                  setProfileFocus('overview');
+                  setModernScreen('profile');
+                }}
+                onOpenComplain={(id) => {
+                  setSelectedMemberId(id);
+                  setModernScreen('complain');
+                }}
+                onOpenReminder={(id) => {
+                  setSelectedMemberId(id);
+                  setProfileFocus('reminder');
+                  setModernScreen('profile');
+                }}
+                onOpenExercise={(id) => {
+                  setSelectedMemberId(id);
+                  setProfileFocus('exercise');
+                  setModernScreen('profile');
+                }}
+              />
+            )}
+            {modernScreen === 'attendance' && (
+              <ModernAttendanceScreen
+                members={members}
+                onToggleAttendance={handleToggleAttendance}
+                onBack={() => setModernScreen('hub')}
+                onOpenReminder={(id) => {
+                  setSelectedMemberId(id);
+                  setProfileFocus('reminder');
+                  setModernScreen('profile');
+                }}
+                onOpenExercise={(id) => {
+                  setSelectedMemberId(id);
+                  setProfileFocus('exercise');
+                  setModernScreen('profile');
+                }}
+              />
+            )}
+            {modernScreen === 'money' && (
+              <ModernMoneyScreen
+                members={members}
+                onUpdateMember={handleUpdateMember}
+                onBack={() => setModernScreen('hub')}
+              />
+            )}
+            {modernScreen === 'complain' && (
+              <LogProblemScreen
+                members={members}
+                selectedMemberId={selectedMemberId}
+                onSelectMember={setSelectedMemberId}
+                onLogProblems={handleLogProblems}
+              />
+            )}
+            {modernScreen === 'profile' && (
+              <ModernProfileScreen
+                members={members}
+                selectedMemberId={selectedMemberId}
+                initialFocus={profileFocus}
+                onSelectMember={setSelectedMemberId}
+                onUpdateMember={handleUpdateMember}
+                onOpenComplain={(id) => {
+                  setSelectedMemberId(id);
+                  setModernScreen('complain');
+                }}
+                onBack={() => setModernScreen('hub')}
+              />
+            )}
+          </>
         )}
       </main>
 
-      <nav className="bottom-nav" aria-label="Primary">
-        {SCREENS.map(({ id, label, icon: Icon }) => (
-          <button
-            key={id}
-            type="button"
-            className={`nav-btn ${screen === id ? 'active' : ''}`}
-            onClick={() => setScreen(id)}
-          >
-            <Icon size={18} />
-            <span>{label}</span>
-          </button>
-        ))}
-      </nav>
+      {appMode === 'old1990s' && (
+        <nav className="bottom-nav" aria-label="Primary">
+          {OLD_SCREENS.map(({ id, label, icon: Icon }) => (
+            <button
+              key={id}
+              type="button"
+              className={`nav-btn ${oldScreen === id ? 'active' : ''}`}
+              onClick={() => setOldScreen(id)}
+            >
+              <Icon size={18} />
+              <span>{label}</span>
+            </button>
+          ))}
+        </nav>
+      )}
     </div>
   );
 }
