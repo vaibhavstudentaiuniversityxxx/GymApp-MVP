@@ -27,6 +27,17 @@ import ModernSeeMembersScreen from './screens/ModernSeeMembersScreen';
 import ModernAttendanceScreen from './screens/ModernAttendanceScreen';
 import ModernMoneyScreen from './screens/ModernMoneyScreen';
 import ModernProfileScreen from './screens/ModernProfileScreen';
+import GymInstruments3D from './components/GymInstruments3D';
+
+const THEMES = [
+  { id: 'professional', label: 'Professional' },
+  { id: 'dark', label: 'Dark Mode' },
+  { id: 'cute', label: 'Cute' },
+  { id: 'retro', label: 'Retro' },
+  { id: 'original', label: 'Original' },
+  { id: 'cyber', label: 'Cyber Neon' },
+  { id: 'forest', label: 'Forest Zen' },
+];
 
 const OLD_SCREENS = [
   { id: 'add', label: 'Add', icon: UserPlus },
@@ -37,22 +48,27 @@ const OLD_SCREENS = [
 ];
 
 export default function App() {
-  const [members, setMembers] = useState(() => loadMembers().map(normalizeMember));
+  const [theme, setTheme] = useState(() => localStorage.getItem('gymbook_theme') || 'professional');
   const [rules, setRules] = useState(() => loadRules());
   const [accounts, setAccounts] = useState(() => loadAccounts());
   const [currentUser, setCurrentUser] = useState(null);
+  const [members, setMembers] = useState([]);
   const [appMode, setAppMode] = useState(null); // null | 'modern' | 'old1990s'
 
   const [oldScreen, setOldScreen] = useState('today');
   const [modernScreen, setModernScreen] = useState('hub'); // 'hub' | 'see' | 'add' | 'attendance' | 'money' | 'profile' | 'complain'
   const [profileFocus, setProfileFocus] = useState('overview');
-  const [selectedMemberId, setSelectedMemberId] = useState(() => loadMembers()[0]?.id || '');
+  const [selectedMemberId, setSelectedMemberId] = useState('');
   const [toast, setToast] = useState('');
 
+  const activeUserId = currentUser?.id || 'demo';
+
   useEffect(() => {
-    const unsubMembers = subscribeToMembers((cloudMembers) => {
-      setMembers(cloudMembers.map(normalizeMember));
-    });
+    document.documentElement.setAttribute('data-theme', theme);
+    localStorage.setItem('gymbook_theme', theme);
+  }, [theme]);
+
+  useEffect(() => {
     const unsubRules = subscribeToRules((cloudRules) => {
       setRules(cloudRules);
     });
@@ -60,11 +76,28 @@ export default function App() {
       setAccounts(cloudAccounts);
     });
     return () => {
-      unsubMembers();
       unsubRules();
       unsubAccounts();
     };
   }, []);
+
+  useEffect(() => {
+    if (!currentUser) {
+      setMembers([]);
+      return;
+    }
+    const local = loadMembers(currentUser.id).map(normalizeMember);
+    setMembers(local);
+    setSelectedMemberId(local[0]?.id || '');
+    const unsubMembers = subscribeToMembers(currentUser.id, (cloudMembers) => {
+      const normalized = cloudMembers.map(normalizeMember);
+      setMembers(normalized);
+      setSelectedMemberId((prev) =>
+        normalized.some((m) => m.id === prev) ? prev : normalized[0]?.id || ''
+      );
+    });
+    return () => unsubMembers();
+  }, [currentUser]);
 
   const showToast = (msg) => {
     setToast(msg);
@@ -74,7 +107,7 @@ export default function App() {
   const updateMembers = (next) => {
     const normalized = next.map(normalizeMember);
     setMembers(normalized);
-    saveMembers(normalized);
+    saveMembers(activeUserId, normalized);
   };
 
   const handleRegister = (newAcc) => {
@@ -154,11 +187,11 @@ export default function App() {
   };
 
   const handleReset = () => {
-    const fresh = resetDemoData().map(normalizeMember);
+    const fresh = resetDemoData(activeUserId).map(normalizeMember);
     setMembers(fresh);
     setRules(loadRules());
     setSelectedMemberId(fresh[0]?.id || '');
-    showToast('Demo data reset.');
+    showToast(activeUserId === 'demo' ? 'Demo data reset.' : 'Account data cleared.');
   };
 
   const handleUpdateRules = (nextRules) => {
@@ -222,7 +255,28 @@ export default function App() {
             {currentUser.name} · {appMode === 'modern' ? 'Modern' : 'Old 1990s'}
           </p>
         </div>
-        <div style={{ display: 'flex', gap: 6 }}>
+        <div style={{ display: 'flex', gap: 6, alignItems: 'center' }}>
+          <select
+            aria-label="Theme"
+            value={theme}
+            onChange={(e) => setTheme(e.target.value)}
+            style={{
+              padding: '5px 8px',
+              borderRadius: 8,
+              border: '1px solid rgba(255,255,255,0.25)',
+              background: 'rgba(255,255,255,0.14)',
+              color: 'inherit',
+              fontSize: '0.78rem',
+              fontWeight: 600,
+              cursor: 'pointer',
+            }}
+          >
+            {THEMES.map((t) => (
+              <option key={t.id} value={t.id} style={{ color: '#0f172a' }}>
+                {t.label}
+              </option>
+            ))}
+          </select>
           <button
             type="button"
             className="btn btn-secondary btn-sm"
@@ -235,6 +289,8 @@ export default function App() {
           </button>
         </div>
       </header>
+
+      <GymInstruments3D />
 
       <main className="main-content">
         {toast && <div className="toast">{toast}</div>}
@@ -333,6 +389,7 @@ export default function App() {
                   setProfileFocus('exercise');
                   setModernScreen('profile');
                 }}
+                onDeleteMember={handleDeleteMember}
               />
             )}
             {modernScreen === 'attendance' && (

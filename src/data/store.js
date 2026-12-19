@@ -1,12 +1,20 @@
 import { doc, onSnapshot, setDoc } from 'firebase/firestore';
 import { db } from '../firebase';
 
-const STORAGE_KEY = 'gymapp_mvp_v1';
+const STORAGE_KEY_PREFIX = 'gymbook_members_v2_';
 const RULES_KEY = 'gymapp_mvp_rules_v1';
 const ACCOUNTS_KEY = 'gymbook_accounts_v1';
-const MEMBERS_DOC = doc(db, 'gymapp_mvp', 'members');
 const RULES_DOC = doc(db, 'gymapp_mvp', 'rules');
 const ACCOUNTS_DOC = doc(db, 'gymapp_mvp', 'accounts');
+
+function membersDocFor(userId) {
+  const safeId = (userId || 'demo').replace(/[^a-zA-Z0-9_-]/g, '_');
+  return doc(db, 'gymapp_mvp', `members_${safeId}`);
+}
+
+function storageKeyFor(userId) {
+  return `${STORAGE_KEY_PREFIX}${userId || 'demo'}`;
+}
 
 export function addDaysISO(dateStr, days) {
   const base = dateStr ? new Date(dateStr) : new Date();
@@ -168,33 +176,52 @@ function createSeedMembers() {
   ];
 }
 
-export function loadMembers() {
+export function loadMembers(userId = 'demo') {
+  const key = storageKeyFor(userId);
   try {
-    const raw = localStorage.getItem(STORAGE_KEY);
+    const raw = localStorage.getItem(key);
     if (!raw) {
-      const seed = createSeedMembers();
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(seed));
-      return seed;
+      const initial = userId === 'demo' ? createSeedMembers() : [];
+      localStorage.setItem(key, JSON.stringify(initial));
+      return initial;
     }
     const parsed = JSON.parse(raw);
-    return Array.isArray(parsed) ? parsed : createSeedMembers();
+    return Array.isArray(parsed) ? parsed : userId === 'demo' ? createSeedMembers() : [];
   } catch {
-    return createSeedMembers();
+    return userId === 'demo' ? createSeedMembers() : [];
   }
 }
 
-export function saveMembers(members) {
-  localStorage.setItem(STORAGE_KEY, JSON.stringify(members));
-  setDoc(MEMBERS_DOC, { items: members }).catch(() => {});
+export function saveMembers(userId = 'demo', members = []) {
+  localStorage.setItem(storageKeyFor(userId), JSON.stringify(members));
+  setDoc(membersDocFor(userId), { items: members }).catch(() => {});
 }
 
-export function resetDemoData() {
-  const seed = createSeedMembers();
-  localStorage.setItem(STORAGE_KEY, JSON.stringify(seed));
+export function subscribeToMembers(userId = 'demo', onData) {
+  return onSnapshot(
+    membersDocFor(userId),
+    (snap) => {
+      if (snap.exists() && Array.isArray(snap.data().items)) {
+        const items = snap.data().items;
+        localStorage.setItem(storageKeyFor(userId), JSON.stringify(items));
+        onData(items);
+      } else {
+        const initial = loadMembers(userId);
+        setDoc(membersDocFor(userId), { items: initial }).catch(() => {});
+        onData(initial);
+      }
+    },
+    () => {}
+  );
+}
+
+export function resetDemoData(userId = 'demo') {
+  const initial = userId === 'demo' ? createSeedMembers() : [];
+  localStorage.setItem(storageKeyFor(userId), JSON.stringify(initial));
   localStorage.setItem(RULES_KEY, JSON.stringify(GYM_RULES));
-  setDoc(MEMBERS_DOC, { items: seed }).catch(() => {});
+  setDoc(membersDocFor(userId), { items: initial }).catch(() => {});
   setDoc(RULES_DOC, { items: GYM_RULES }).catch(() => {});
-  return seed;
+  return initial;
 }
 
 export function loadRules() {
@@ -214,23 +241,6 @@ export function loadRules() {
 export function saveRules(rules) {
   localStorage.setItem(RULES_KEY, JSON.stringify(rules));
   setDoc(RULES_DOC, { items: rules }).catch(() => {});
-}
-
-export function subscribeToMembers(onData) {
-  return onSnapshot(
-    MEMBERS_DOC,
-    (snap) => {
-      if (snap.exists() && Array.isArray(snap.data().items)) {
-        const items = snap.data().items;
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(items));
-        onData(items);
-      } else {
-        const seed = loadMembers();
-        setDoc(MEMBERS_DOC, { items: seed }).catch(() => {});
-      }
-    },
-    () => {}
-  );
 }
 
 export function subscribeToRules(onData) {

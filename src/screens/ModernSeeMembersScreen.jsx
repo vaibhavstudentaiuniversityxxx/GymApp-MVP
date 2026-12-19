@@ -1,9 +1,9 @@
 import React from 'react';
-import { AlertTriangle, Bell, Dumbbell, User } from 'lucide-react';
+import { AlertTriangle, Bell, Dumbbell, Trash2, User } from 'lucide-react';
 
 /**
  * Modern See Members screen:
- * Every member has: Complain/Log, Reminder, small Exercise button, and Profile.
+ * Every member has: Complain/Log, Reminder, small Exercise button, Remove, and Profile.
  */
 export default function ModernSeeMembersScreen({
   members,
@@ -12,6 +12,7 @@ export default function ModernSeeMembersScreen({
   onOpenComplain,
   onOpenReminder,
   onOpenExercise,
+  onDeleteMember,
 }) {
   return (
     <section aria-label="See Members">
@@ -25,6 +26,14 @@ export default function ModernSeeMembersScreen({
           </button>
         </div>
       </div>
+
+      {members.length === 0 && (
+        <div className="card" style={{ textAlign: 'center', padding: 24 }}>
+          <p className="muted" style={{ margin: 0 }}>
+            No members added yet. Go to <strong>Add Members</strong> to add your first member!
+          </p>
+        </div>
+      )}
 
       {members.map((m) => (
         <div key={m.id} className="card">
@@ -64,6 +73,15 @@ export default function ModernSeeMembersScreen({
               onClick={() => onOpenExercise(m.id)}
             >
               <Dumbbell size={13} /> Exercise ({m.exercises?.length || 0})
+            </button>
+            <button
+              type="button"
+              className="btn btn-secondary btn-sm"
+              style={{ color: '#dc2626' }}
+              onClick={() => onDeleteMember(m.id)}
+              title="Remove member"
+            >
+              <Trash2 size={13} /> Remove
             </button>
             <button
               type="button"
