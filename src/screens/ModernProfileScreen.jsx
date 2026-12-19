@@ -4,6 +4,7 @@ import {
   Bell,
   ChevronLeft,
   ChevronRight,
+  Copy,
   Dumbbell,
   ExternalLink,
   Mail,
@@ -433,7 +434,19 @@ export default function ModernProfileScreen({
               >
                 <Mail size={14} /> Send via Email
               </a>
+              <button
+                type="button"
+                className="btn btn-secondary btn-sm"
+                onClick={() => navigator.clipboard?.writeText(composedMsg)}
+              >
+                <Copy size={14} /> Copy Message
+              </button>
             </div>
+            {!member.email && (
+              <p className="muted" style={{ margin: '8px 0 0 0', fontSize: '0.78rem' }}>
+                Tip: Add an email when creating/editing the member to pre-fill the recipient.
+              </p>
+            )}
           </div>
         )}
       </div>
