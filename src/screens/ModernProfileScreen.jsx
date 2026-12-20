@@ -95,12 +95,32 @@ export default function ModernProfileScreen({
   const handleAddExercise = (e) => {
     e.preventDefault();
     if (!exName.trim()) return;
-    const nextEx = [
-      ...(member.exercises || []),
-      { id: `ex_${Date.now()}`, name: exName.trim(), sets: exSets.trim() || '3 sets', period: exPeriod },
-    ];
-    onUpdateMember(member.id, { exercises: nextEx });
+    // Support adding multiple comma-separated exercises at once (e.g. "Bench Press, Squats, Deadlifts")
+    const names = exName
+      .split(',')
+      .map((s) => s.trim())
+      .filter(Boolean);
+    const base = Date.now();
+    const added = names.map((n, i) => ({
+      id: `ex_${base}_${i}`,
+      name: n,
+      sets: exSets.trim() || '3 sets',
+      period: exPeriod,
+    }));
+    onUpdateMember(member.id, {
+      exercises: [...(member.exercises || []), ...added],
+    });
     setExName('');
+  };
+
+  const toggleExerciseDoneToday = (ex) => {
+    const today = todayISO();
+    const completed = Array.isArray(member.completedExercises) ? member.completedExercises : [];
+    const exists = completed.some((c) => c.date === today && c.exerciseId === ex.id);
+    const nextCompleted = exists
+      ? completed.filter((c) => !(c.date === today && c.exerciseId === ex.id))
+      : [...completed, { date: today, exerciseId: ex.id, name: ex.name, sets: ex.sets }];
+    onUpdateMember(member.id, { completedExercises: nextCompleted });
   };
 
   const handleAddReminder = (e) => {
@@ -231,8 +251,17 @@ export default function ModernProfileScreen({
           <p className="muted" style={{ margin: '0 0 6px 0' }}>
             Fees Paid: <strong>₹{member.feePaid ?? 0}</strong> · Fees Due: <strong>₹{member.feeDueAmount ?? 0}</strong>
           </p>
-          <p className="muted" style={{ margin: 0 }}>
+          <p className="muted" style={{ margin: '0 0 6px 0' }}>
             Warnings: <strong>{member.incidents.length} / 5</strong> · Next Step: <strong>{nextStep.label}</strong>
+          </p>
+          <p className="muted" style={{ margin: 0 }}>
+            Done today ({todayISO()}):{' '}
+            <strong>
+              {(member.completedExercises || [])
+                .filter((c) => c.date === todayISO())
+                .map((c) => c.name)
+                .join(', ') || 'None logged yet'}
+            </strong>
           </p>
         </div>
       )}
@@ -311,18 +340,34 @@ export default function ModernProfileScreen({
           </form>
 
           {(member.exercises || []).length === 0 ? (
-            <p className="muted" style={{ margin: 0 }}>No exercises added yet.</p>
+            <p className="muted" style={{ margin: 0 }}>No exercises added yet. Tip: separate multiple with commas!</p>
           ) : (
             <ul style={{ listStyle: 'none', padding: 0, margin: 0 }}>
-              {member.exercises.map((ex) => (
-                <li key={ex.id} style={{ padding: '6px 0', borderTop: '1px solid var(--border)' }}>
-                  <div className="row-between">
-                    <strong>{ex.name}</strong>
-                    <span className="badge badge-good">{ex.period}</span>
-                  </div>
-                  <div className="muted" style={{ fontSize: '0.8rem' }}>{ex.sets}</div>
-                </li>
-              ))}
+              {member.exercises.map((ex) => {
+                const doneToday = (member.completedExercises || []).some(
+                  (c) => c.date === todayISO() && c.exerciseId === ex.id
+                );
+                return (
+                  <li key={ex.id} style={{ padding: '8px 0', borderTop: '1px solid var(--border)' }}>
+                    <div className="row-between">
+                      <label style={{ display: 'flex', alignItems: 'center', gap: 8, cursor: 'pointer' }}>
+                        <input
+                          type="checkbox"
+                          checked={doneToday}
+                          onChange={() => toggleExerciseDoneToday(ex)}
+                        />
+                        <strong style={{ textDecoration: doneToday ? 'line-through' : 'none' }}>
+                          {ex.name}
+                        </strong>
+                      </label>
+                      <span className="badge badge-good">{ex.period}</span>
+                    </div>
+                    <div className="muted" style={{ fontSize: '0.8rem', marginLeft: 24 }}>
+                      {ex.sets} {doneToday ? '· Done today ✓' : ''}
+                    </div>
+                  </li>
+                );
+              })}
             </ul>
           )}
         </div>

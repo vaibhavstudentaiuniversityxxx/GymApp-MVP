@@ -28,16 +28,8 @@ import ModernAttendanceScreen from './screens/ModernAttendanceScreen';
 import ModernMoneyScreen from './screens/ModernMoneyScreen';
 import ModernProfileScreen from './screens/ModernProfileScreen';
 import GymInstruments3D from './components/GymInstruments3D';
-
-const THEMES = [
-  { id: 'professional', label: 'Professional' },
-  { id: 'dark', label: 'Dark Mode' },
-  { id: 'cute', label: 'Cute' },
-  { id: 'retro', label: 'Retro' },
-  { id: 'original', label: 'Original' },
-  { id: 'cyber', label: 'Cyber Neon' },
-  { id: 'forest', label: 'Forest Zen' },
-];
+import { ALL_THEMES } from './components/ThemeVoiceBar';
+import { playVoice, VOICE_NAMES } from './utils/sound';
 
 const OLD_SCREENS = [
   { id: 'add', label: 'Add', icon: UserPlus },
@@ -49,6 +41,7 @@ const OLD_SCREENS = [
 
 export default function App() {
   const [theme, setTheme] = useState(() => localStorage.getItem('gymbook_theme') || 'professional');
+  const [voiceIndex, setVoiceIndex] = useState(() => Number(localStorage.getItem('gymbook_voice') || 0));
   const [rules, setRules] = useState(() => loadRules());
   const [accounts, setAccounts] = useState(() => loadAccounts());
   const [currentUser, setCurrentUser] = useState(null);
@@ -67,6 +60,20 @@ export default function App() {
     document.documentElement.setAttribute('data-theme', theme);
     localStorage.setItem('gymbook_theme', theme);
   }, [theme]);
+
+  useEffect(() => {
+    localStorage.setItem('gymbook_voice', String(voiceIndex));
+  }, [voiceIndex]);
+
+  useEffect(() => {
+    const onGlobalClick = (e) => {
+      if (e.target.closest('button, a')) {
+        playVoice(voiceIndex);
+      }
+    };
+    document.addEventListener('click', onGlobalClick);
+    return () => document.removeEventListener('click', onGlobalClick);
+  }, [voiceIndex]);
 
   useEffect(() => {
     const unsubRules = subscribeToRules((cloudRules) => {
@@ -220,6 +227,13 @@ export default function App() {
     return (
       <WelcomeAuthScreen
         accounts={accounts}
+        theme={theme}
+        onChangeTheme={setTheme}
+        voiceIndex={voiceIndex}
+        onChangeVoice={(idx) => {
+          setVoiceIndex(idx);
+          playVoice(idx);
+        }}
         onLogin={(acc) => {
           setCurrentUser(acc);
           setAppMode(null);
@@ -237,6 +251,13 @@ export default function App() {
     return (
       <ModeSelectScreen
         currentUser={currentUser}
+        theme={theme}
+        onChangeTheme={setTheme}
+        voiceIndex={voiceIndex}
+        onChangeVoice={(idx) => {
+          setVoiceIndex(idx);
+          playVoice(idx);
+        }}
         onSelectMode={(mode) => {
           setAppMode(mode);
           setModernScreen('hub');
@@ -287,9 +308,34 @@ export default function App() {
               cursor: 'pointer',
             }}
           >
-            {THEMES.map((t) => (
+            {ALL_THEMES.map((t) => (
               <option key={t.id} value={t.id} style={{ color: '#0f172a' }}>
                 {t.label}
+              </option>
+            ))}
+          </select>
+          <select
+            aria-label="Click Voice"
+            value={voiceIndex}
+            onChange={(e) => {
+              const idx = Number(e.target.value);
+              setVoiceIndex(idx);
+              playVoice(idx);
+            }}
+            style={{
+              padding: '5px 6px',
+              borderRadius: 8,
+              border: '1px solid rgba(255,255,255,0.25)',
+              background: 'rgba(255,255,255,0.14)',
+              color: 'inherit',
+              fontSize: '0.75rem',
+              fontWeight: 600,
+              cursor: 'pointer',
+            }}
+          >
+            {VOICE_NAMES.map((v, i) => (
+              <option key={v} value={i} style={{ color: '#0f172a' }}>
+                🔊 {i + 1}
               </option>
             ))}
           </select>

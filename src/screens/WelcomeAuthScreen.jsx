@@ -1,5 +1,7 @@
 import React, { useState } from 'react';
 import { Dumbbell, Eye, LogIn, Shield, UserCheck, UserPlus, Users } from 'lucide-react';
+import ThemeVoiceBar from '../components/ThemeVoiceBar';
+import GymInstruments3D from '../components/GymInstruments3D';
 
 /**
  * Welcome & Login / Account Creation page for Gym Book.
@@ -9,6 +11,10 @@ import { Dumbbell, Eye, LogIn, Shield, UserCheck, UserPlus, Users } from 'lucide
  */
 export default function WelcomeAuthScreen({
   accounts,
+  theme,
+  onChangeTheme,
+  voiceIndex,
+  onChangeVoice,
   onLogin,
   onRegister,
   onDemo,
@@ -71,6 +77,13 @@ export default function WelcomeAuthScreen({
 
   return (
     <div className="app-shell" style={{ justifyContent: 'center', padding: 16 }}>
+      <ThemeVoiceBar
+        theme={theme}
+        onChangeTheme={onChangeTheme}
+        voiceIndex={voiceIndex}
+        onChangeVoice={onChangeVoice}
+      />
+      <GymInstruments3D />
       <div className="card" style={{ textAlign: 'center', padding: '22px 16px' }}>
         <div
           style={{

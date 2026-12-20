@@ -140,7 +140,191 @@
   --primary-hover: #047857;
   --primary-soft: #d1fae5;
   --radius: 16px;
+  --btn-bg: linear-gradient(180deg, #10b981 0%, #059669 100%);
+  --btn-shadow: 0 6px 0 #064e3b, 0 10px 18px rgba(6, 78, 59, 0.3);
+  --btn-shadow-active: 0 2px 0 #064e3b;
   --card-shadow: 0 8px 20px rgba(6, 78, 59, 0.12);
+}
+
+/* ========== 5 GAME THEMES ========== */
+[data-theme='gta'] {
+  --bg-page: linear-gradient(135deg, #052e16 0%, #14532d 60%, #1a2e05 100%);
+  --shell-bg: #0c1f12;
+  --surface: #142c1c;
+  --surface-muted: #1e3f28;
+  --text: #facc15;
+  --text-muted: #86efac;
+  --border: #22c55e;
+  --header-bg: #052e16;
+  --header-text: #facc15;
+  --primary: #22c55e;
+  --primary-hover: #16a34a;
+  --primary-soft: rgba(34, 197, 94, 0.18);
+  --radius: 6px;
+  --btn-radius: 6px;
+  --btn-bg: linear-gradient(180deg, #22c55e 0%, #15803d 100%);
+  --btn-shadow: 0 6px 0 #052e16, 0 10px 16px rgba(0, 0, 0, 0.5);
+  --btn-shadow-active: 0 2px 0 #052e16;
+  --font-family: Impact, 'Arial Black', sans-serif;
+}
+
+[data-theme='prince'] {
+  --bg-page: linear-gradient(135deg, #451a03 0%, #78350f 55%, #9a3412 100%);
+  --shell-bg: #2a1205;
+  --surface: #3b1908;
+  --surface-muted: #52230c;
+  --text: #fef3c7;
+  --text-muted: #fcd34d;
+  --border: #d97706;
+  --header-bg: #1c0a02;
+  --header-text: #fbbf24;
+  --primary: #d97706;
+  --primary-hover: #b45309;
+  --primary-soft: rgba(217, 119, 6, 0.2);
+  --radius: 10px;
+  --btn-bg: linear-gradient(180deg, #f59e0b 0%, #b45309 100%);
+  --btn-shadow: 0 6px 0 #451a03, 0 10px 18px rgba(0, 0, 0, 0.45);
+  --btn-shadow-active: 0 2px 0 #451a03;
+}
+
+[data-theme='subway'] {
+  --bg-page: linear-gradient(135deg, #0284c7 0%, #2563eb 50%, #7c3aed 100%);
+  --shell-bg: #0f172a;
+  --surface: #1e293b;
+  --surface-muted: #334155;
+  --text: #ffffff;
+  --text-muted: #38bdf8;
+  --border: #facc15;
+  --header-bg: linear-gradient(90deg, #0284c7 0%, #ec4899 100%);
+  --header-text: #facc15;
+  --primary: #facc15;
+  --primary-hover: #eab308;
+  --primary-soft: rgba(250, 204, 21, 0.18);
+  --radius: 18px;
+  --btn-radius: 999px;
+  --btn-bg: linear-gradient(180deg, #ec4899 0%, #db2777 100%);
+  --btn-shadow: 0 6px 0 #831843, 0 10px 20px rgba(236, 72, 153, 0.4);
+  --btn-shadow-active: 0 2px 0 #831843;
+}
+
+[data-theme='templerun'] {
+  --bg-page: linear-gradient(135deg, #14532d 0%, #3f6212 50%, #78350f 100%);
+  --shell-bg: #1a2e1a;
+  --surface: #243c24;
+  --surface-muted: #2f4f2f;
+  --text: #fef08a;
+  --text-muted: #bef264;
+  --border: #84cc16;
+  --header-bg: #0f1f0f;
+  --header-text: #facc15;
+  --primary: #84cc16;
+  --primary-hover: #65a30d;
+  --primary-soft: rgba(132, 204, 22, 0.2);
+  --radius: 8px;
+  --btn-bg: linear-gradient(180deg, #eab308 0%, #a16207 100%);
+  --btn-shadow: 0 6px 0 #422006, 0 10px 16px rgba(0, 0, 0, 0.45);
+  --btn-shadow-active: 0 2px 0 #422006;
+}
+
+[data-theme='godofwar'] {
+  --bg-page: linear-gradient(135deg, #18181b 0%, #450a0a 60%, #7f1d1d 100%);
+  --shell-bg: #18181b;
+  --surface: #27272a;
+  --surface-muted: #3f3f46;
+  --text: #f4f4f5;
+  --text-muted: #fca5a5;
+  --border: #dc2626;
+  --header-bg: #09090b;
+  --header-text: #ef4444;
+  --primary: #dc2626;
+  --primary-hover: #b91c1c;
+  --primary-soft: rgba(220, 38, 38, 0.2);
+  --radius: 4px;
+  --btn-radius: 4px;
+  --btn-bg: linear-gradient(180deg, #ef4444 0%, #991b1b 100%);
+  --btn-shadow: 0 6px 0 #450a0a, 0 10px 20px rgba(220, 38, 38, 0.35);
+  --btn-shadow-active: 0 2px 0 #450a0a;
+}
+
+/* ========== 5 COLOR PALETTES (5 COLORS EACH) ========== */
+[data-theme='oceanic'] {
+  --bg-page: linear-gradient(135deg, #082f49 0%, #0369a1 100%);
+  --shell-bg: #0c4a6e;
+  --surface: #075985;
+  --surface-muted: #0284c7;
+  --text: #f0f9ff;
+  --text-muted: #bae6fd;
+  --border: #38bdf8;
+  --header-bg: #082f49;
+  --header-text: #7dd3fc;
+  --primary: #38bdf8;
+  --btn-bg: linear-gradient(180deg, #38bdf8 0%, #0284c7 100%);
+  --btn-shadow: 0 6px 0 #082f49;
+  --btn-shadow-active: 0 2px 0 #082f49;
+}
+
+[data-theme='sunset'] {
+  --bg-page: linear-gradient(135deg, #7c2d12 0%, #db2777 100%);
+  --shell-bg: #431407;
+  --surface: #7c2d12;
+  --surface-muted: #9a3412;
+  --text: #fff7ed;
+  --text-muted: #fed7aa;
+  --border: #fb923c;
+  --header-bg: #431407;
+  --header-text: #fdba74;
+  --primary: #fb923c;
+  --btn-bg: linear-gradient(180deg, #fb923c 0%, #ea580c 100%);
+  --btn-shadow: 0 6px 0 #431407;
+  --btn-shadow-active: 0 2px 0 #431407;
+}
+
+[data-theme='berry'] {
+  --bg-page: linear-gradient(135deg, #3b0764 0%, #86198f 100%);
+  --shell-bg: #2e1065;
+  --surface: #4c1d95;
+  --surface-muted: #5b21b6;
+  --text: #faf5ff;
+  --text-muted: #e9d5ff;
+  --border: #c084fc;
+  --header-bg: #1e1b4b;
+  --header-text: #f0abfc;
+  --primary: #e879f9;
+  --btn-bg: linear-gradient(180deg, #e879f9 0%, #a21caf 100%);
+  --btn-shadow: 0 6px 0 #3b0764;
+  --btn-shadow-active: 0 2px 0 #3b0764;
+}
+
+[data-theme='minty'] {
+  --bg-page: linear-gradient(135deg, #064e3b 0%, #0d9488 100%);
+  --shell-bg: #022c22;
+  --surface: #064e3b;
+  --surface-muted: #065f46;
+  --text: #ecfdf5;
+  --text-muted: #a7f3d0;
+  --border: #34d399;
+  --header-bg: #022c22;
+  --header-text: #6ee7b7;
+  --primary: #34d399;
+  --btn-bg: linear-gradient(180deg, #34d399 0%, #059669 100%);
+  --btn-shadow: 0 6px 0 #022c22;
+  --btn-shadow-active: 0 2px 0 #022c22;
+}
+
+[data-theme='slategold'] {
+  --bg-page: linear-gradient(135deg, #111827 0%, #374151 100%);
+  --shell-bg: #111827;
+  --surface: #1f2937;
+  --surface-muted: #374151;
+  --text: #fefce8;
+  --text-muted: #fde047;
+  --border: #eab308;
+  --header-bg: #030712;
+  --header-text: #facc15;
+  --primary: #eab308;
+  --btn-bg: linear-gradient(180deg, #facc15 0%, #ca8a04 100%);
+  --btn-shadow: 0 6px 0 #713f12;
+  --btn-shadow-active: 0 2px 0 #713f12;
 }
 
 * {
@@ -346,7 +530,7 @@ body {
   background: var(--btn-bg, var(--primary));
   color: #ffffff;
   width: 100%;
-  box-shadow: var(--btn-shadow, 0 4px 0 rgba(0, 0, 0, 0.25));
+  box-shadow: inset 0 2px 0 rgba(255, 255, 255, 0.3), var(--btn-shadow, 0 6px 0 rgba(0, 0, 0, 0.35));
 }
 
 .btn-primary:hover {

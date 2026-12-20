@@ -46,6 +46,11 @@ export default function ModernSeeMembersScreen({
               <div className="muted" style={{ fontSize: '0.78rem' }}>
                 {m.gender}{m.age ? `, ${m.age} yrs` : ''} · Health: {m.healthIssue || 'None'}
               </div>
+              {(m.completedExercises || []).length > 0 && (
+                <div className="muted" style={{ fontSize: '0.78rem', color: 'var(--primary)' }}>
+                  Exercises done: {(m.completedExercises || []).slice(-3).map((c) => `${c.name} (${c.date})`).join(', ')}
+                </div>
+              )}
             </div>
             <span className={`badge ${m.incidents.length >= 4 ? 'badge-danger' : m.incidents.length > 0 ? 'badge-warn' : 'badge-good'}`}>
               {m.incidents.length} / 5 warnings
